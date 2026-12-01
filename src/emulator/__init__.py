@@ -1,5 +1,5 @@
 from .gateway import APower, BadGatewayError, Gateway
-from .response import Response, ResponseWithTotal
+from .response import NoneResponse, Response, ResponseWithTotal
 from .site import Site
 from .users import JANE_DOE, JOHN_DOE, LoginTokenAuth, LoginUser, login, logout
 
@@ -11,6 +11,7 @@ __all__ = [
     "Gateway",
     "LoginTokenAuth",
     "LoginUser",
+    "NoneResponse",
     "Response",
     "ResponseWithTotal",
     "Site",

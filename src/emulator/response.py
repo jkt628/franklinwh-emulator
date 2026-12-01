@@ -14,3 +14,8 @@ class Response(BaseModel, Generic[Result]):
 
 class ResponseWithTotal(Response[Result]):
     total: int = 1
+
+
+class NoneResponse(Response[None]):
+    def __init__(self, **kwargs):
+        super().__init__(result=None, **kwargs)
