@@ -9,18 +9,23 @@ from emulator import (
     APower,
     LoginTokenAuth,
     LoginUser,
+    NoneResponse,
     Response,
     ResponseWithTotal,
     initialize,
+    new_compliance,
     recommend,
     site_list,
     users,
+    weather,
 )
 
 router = APIRouter(prefix="/terminal")
 router.include_router(initialize.router)
+router.include_router(new_compliance.router, dependencies=[LoginTokenAuth])
 router.include_router(recommend.router, dependencies=[LoginTokenAuth])
 router.include_router(site_list.router, dependencies=[LoginTokenAuth])
+router.include_router(weather.router, dependencies=[LoginTokenAuth])
 
 
 class standard:
@@ -264,12 +269,9 @@ async def getHotSpotInfoV2(gatewayId: str) -> HotSpotResponse:
     )
 
 
-ShowTipResponse = Response[None]
-
-
 @router.get("/getShowTip")
-async def getShowTip(type: int) -> ShowTipResponse:
-    return ShowTipResponse(result=None)
+async def getShowTip(type: int) -> NoneResponse:
+    return NoneResponse()
 
 
 class ChargePowerDetailsResult(BaseModel):
