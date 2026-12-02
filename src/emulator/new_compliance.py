@@ -3,10 +3,9 @@ from pydantic import BaseModel, Field
 
 from emulator import Response
 
+# cSpell:words OLRT, DBUF, DBOF, Vref
+
 router = APIRouter(prefix="/newCompliance")
-
-
-# model classes by https://jsonlint.com/json-to-python
 
 
 class Condition(BaseModel):

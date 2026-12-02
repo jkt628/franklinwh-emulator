@@ -3,6 +3,8 @@ from pydantic import BaseModel
 
 from emulator import NoneResponse, Response
 
+# cSpell:words Lakeshore
+
 router = APIRouter(prefix="/weather")
 
 
