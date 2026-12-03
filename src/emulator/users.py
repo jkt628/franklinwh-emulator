@@ -5,6 +5,7 @@ import hashlib
 import secrets
 from collections import UserDict
 from collections.abc import Generator
+from datetime import UTC, datetime
 from typing import Annotated, Final
 from zoneinfo import ZoneInfo
 
@@ -243,9 +244,17 @@ async def logout():
 
 
 async def bump():
+    """
+    Bump the statistics of all gateways every minute.
+    
+    Adjusts to the top of every minute to avoid drift."""
     while True:
-        await asyncio.sleep(60)  # 1 minute
+        now = datetime.now(UTC)
+        sleep = 60 - (now.timestamp() % 60)  # sleep until top of the next minute
+        await asyncio.sleep(sleep)
+        now = datetime.now(UTC).timestamp()
         for user in _users.values():
             for site in user.sites:
+                dt = datetime.fromtimestamp(now, site.tz)
                 for gateway in site.gateways:
-                    gateway.bump()
+                    gateway.bump(dt)

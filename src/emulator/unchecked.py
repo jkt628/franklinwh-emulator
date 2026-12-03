@@ -19,11 +19,18 @@ class _PostChecked(BaseModel):
 # pyright: reportAssignmentType=false
 
 
+class _Current(_PostChecked):
+    p_uti: float = None
+    p_sun: float = None
+    p_fhp: float = None
+    p_load: float = None
+
+
 class _Noise(_PostChecked):
     basis: float = None
     two_percent: float = None
     zero_two_percent: float = None
 
-
-class _Stats(_PostChecked):
-    status: int = None
+class _Battery(_PostChecked):
+    capacity: float = None
+    power: float = None

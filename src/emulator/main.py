@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from hypercorn.asyncio import serve
 from hypercorn.config import Config
 
-from emulator import LoginTokenAuth, api_energy, hes_gateway, logout
+from emulator import LoginTokenAuth, api_energy, bump, hes_gateway, logout
 
 
 async def async_main():
@@ -17,9 +17,12 @@ async def async_main():
     app.include_router(api_energy.router, dependencies=[LoginTokenAuth])
     app.include_router(hes_gateway.router)
 
-    # this generates an error but it works....
     await asyncio.wait(
-        [asyncio.create_task(logout()), asyncio.create_task(serve(app, config))],  # pyright: ignore[reportArgumentType]
+        [
+            asyncio.create_task(bump()),
+            asyncio.create_task(logout()),
+            asyncio.create_task(serve(app, config)),  # pyright: ignore[reportArgumentType]
+        ],
         return_when=asyncio.FIRST_COMPLETED,
     )
 

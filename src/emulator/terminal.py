@@ -1,6 +1,6 @@
 import random
 import time
-from datetime import UTC, datetime
+from datetime import datetime
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
@@ -15,6 +15,7 @@ from emulator import (
     initialize,
     new_compliance,
     recommend,
+    send_mqtt,
     site_list,
     users,
     weather,
@@ -24,6 +25,7 @@ router = APIRouter(prefix="/terminal")
 router.include_router(initialize.router)
 router.include_router(new_compliance.router, dependencies=[LoginTokenAuth])
 router.include_router(recommend.router, dependencies=[LoginTokenAuth])
+router.include_router(send_mqtt.router, dependencies=[LoginTokenAuth])
 router.include_router(site_list.router, dependencies=[LoginTokenAuth])
 router.include_router(weather.router, dependencies=[LoginTokenAuth])
 
@@ -126,7 +128,7 @@ async def getDeviceInfoV2(user: LoginUser, gatewayId: str) -> DeviceInfoResponse
     fixedPowerAverage = fixedPowerTotal / len(gateway.aPower)
     result = DeviceInfoResult(
         gatewayId=gatewayId,
-        date=datetime.now(UTC).strftime(standard.d),
+        date=datetime.now(site.tz).strftime(standard.d),
         deviceTime=datetime.now(site.tz).strftime(standard.dt),
         genEn=int(gateway.has_generator),
         firstName=user.PII.firstName,
