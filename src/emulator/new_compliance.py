@@ -1,3 +1,5 @@
+from typing import Any
+
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
@@ -8,9 +10,12 @@ from emulator import Response
 router = APIRouter(prefix="/newCompliance")
 
 
+def Not(v: Any) -> bool:
+    return not v
+
 class Condition(BaseModel):
-    and_: list[str] = Field(alias="and", default=[], exclude_if=lambda v: not v)
-    or_: list[str] = Field(alias="or", default=[], exclude_if=lambda v: not v)
+    and_: list[str] = Field(alias="and", default=[], exclude_if=Not)
+    or_: list[str] = Field(alias="or", default=[], exclude_if=Not)
 
 
 class Value(BaseModel):
