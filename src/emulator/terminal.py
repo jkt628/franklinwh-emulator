@@ -17,6 +17,7 @@ from emulator import (
     recommend,
     send_mqtt,
     site_list,
+    tou,
     users,
     weather,
 )
@@ -27,6 +28,7 @@ router.include_router(new_compliance.router, dependencies=[LoginTokenAuth])
 router.include_router(recommend.router, dependencies=[LoginTokenAuth])
 router.include_router(send_mqtt.router, dependencies=[LoginTokenAuth])
 router.include_router(site_list.router, dependencies=[LoginTokenAuth])
+router.include_router(tou.router, dependencies=[LoginTokenAuth])
 router.include_router(weather.router, dependencies=[LoginTokenAuth])
 
 
