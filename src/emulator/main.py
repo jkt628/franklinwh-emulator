@@ -9,7 +9,7 @@ from emulator import LoginTokenAuth, api_energy, bump, hes_gateway, logout
 
 async def async_main():
     config = Config()
-    config.bind = ["0:8080"]
+    config.bind = ["0:8088"]
     config.certfile = "cert.crt"
     config.keyfile = "cert.key"
 
