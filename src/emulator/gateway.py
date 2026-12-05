@@ -27,8 +27,9 @@ class GeneratorStats(BaseModel):
 
 class SmartCircuitsStats(BaseModel):
     sn: str = ""
+    name: tuple[str, str, str] = ("Lamp", "Radio", "EV Charger")
     merged: bool = False
-    pro_load: tuple[float, float, float] = (0, 0, 0)
+    pro_load: tuple[int, int, int] = (0, 0, 0)
     v2lModeEnable: int = 0
     v2lRunState: int = 0
 
