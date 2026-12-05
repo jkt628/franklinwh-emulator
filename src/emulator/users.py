@@ -136,7 +136,6 @@ _users: dict[str, User] = {
                         aPower=[
                             APower(id="10050011A05X24654321"),
                             APower(id="10050011A05X24654322"),
-                            APower(id="10050011A05X24654323"),
                         ],
                     ),
                 ],
@@ -246,7 +245,7 @@ async def logout():
 async def bump():
     """
     Bump the statistics of all gateways every minute.
-    
+
     Adjusts to the top of every minute to avoid drift."""
     while True:
         now = datetime.now(UTC)
