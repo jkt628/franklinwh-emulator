@@ -1,12 +1,13 @@
 import random
 import re
 from datetime import datetime
-from typing import Any, override
+from typing import Any, Final, override
 
 from pydantic import BaseModel, Field
 
 from .unchecked import _Battery, _Current, _Noise, _PostChecked
 
+MINUTES_PER_HOUR: Final = 60
 
 class APower(BaseModel):
     id: str
@@ -36,7 +37,7 @@ class Noise(_Noise):
     @classmethod
     def create(cls, id: str) -> "Noise":
         # use last three digits of gateway ID for stats basis
-        basis = float(id[-3:]) / 10 if re.search(r"\d{3}$", id) is not None else 1.0
+        basis = float(id[-3:]) / 100 if re.search(r"\d{3}$", id) is not None else 10.0
         # pre-calculate 2% and 0.2% of the basis for noise generation
         return cls(basis=basis, two_percent=basis * 0.2, zero_two_percent=basis * 0.002)
 
@@ -87,6 +88,7 @@ class Totals(BaseModel):
     kwhV2l: float = 0
     kwh_fhp_di: float = 0
     kwh_fhp_chg: float = 0
+    kwh_load: float = 0
 
 
 class Stats(_Current):
@@ -96,13 +98,13 @@ class Stats(_Current):
     generator: GeneratorStats = GeneratorStats()
 
     @classmethod
-    def create(cls, id: str, p_uti: float) -> "Stats":
+    def create(cls, id: str, power: float) -> "Stats":
         noise = Noise.create(id=id)
         return cls(
             noise=noise,
-            p_uti=p_uti,
-            p_sun=noise.basis2(),
-            p_fhp=noise.basis2(),
+            p_uti=noise.positive2(),
+            p_sun=noise.positive2(),
+            p_fhp=power - 2 * noise.positive2(),
             p_load=noise.basis2(),
         )
 
@@ -117,10 +119,10 @@ class Gateway(_PostChecked):
     @override
     def model_post_init(self, context: Any) -> None:
         self.battery = _Battery(
-            capacity=sum(ap.rateBatCap for ap in self.aPower),
-            power=sum(ap.ratedPwr for ap in self.aPower),
+            capacity=sum(ap.rateBatCap for ap in self.aPower) / 1000.0,
+            power=sum(ap.ratedPwr for ap in self.aPower) / 1000.0,
         )
-        self.stats = Stats.create(id=self.id, p_uti=self.battery.power / 10.0)
+        self.stats = Stats.create(id=self.id, power=self.battery.power)
         super().model_post_init(context)
 
     def left_over(self) -> float:
@@ -149,8 +151,20 @@ class Gateway(_PostChecked):
         # at midnight reset some stats for the new day
         if dt.hour == 0 and dt.minute == 0:
             self.stats.totals = Totals()
-            self.stats.p_uti = self.battery.power / 10.0
+            self.stats.p_uti = self.stats.noise.positive2()
             self.stats.p_sun = 0.0
+        else:
+            if self.stats.p_uti > 0:
+                self.stats.totals.kwh_uti_in += self.stats.p_uti / MINUTES_PER_HOUR
+            else:
+                self.stats.totals.kwh_uti_out += -self.stats.p_uti / MINUTES_PER_HOUR
+            self.stats.totals.kwh_sun += self.stats.p_sun / MINUTES_PER_HOUR
+            self.stats.totals.kwh_gen += self.stats.generator.p_gen / MINUTES_PER_HOUR
+            if self.stats.p_fhp > 0:
+                self.stats.totals.kwh_fhp_di += self.stats.p_fhp / MINUTES_PER_HOUR
+            else:
+                self.stats.totals.kwh_fhp_chg += -self.stats.p_fhp / MINUTES_PER_HOUR
+            self.stats.totals.kwh_load += self.stats.p_load / MINUTES_PER_HOUR
 
     @property
     def has_circuits(self) -> bool:
