@@ -12,6 +12,8 @@ async def async_main():
     config.bind = ["0:8088"]
     config.certfile = "cert.crt"
     config.keyfile = "cert.key"
+    # client generally polls every minute, so 2 polls plus some grace period
+    config.keep_alive_timeout = 2 * 60 + 5
 
     app = FastAPI()
     app.include_router(api_energy.router, dependencies=[LoginTokenAuth])
