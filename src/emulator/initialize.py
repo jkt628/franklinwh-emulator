@@ -80,7 +80,7 @@ async def post_login(
     try:
         token, user = login(account, password)
     except ValueError as e:
-        raise HTTPException(status_code=500, detail=e.args[0])
+        raise HTTPException(status_code=401, detail=e.args[0])
     return PostLoginResponse.model_validate(
         {
             "result": {
