@@ -37,5 +37,6 @@ htmlcov/
 .DS_Store
 Thumbs.db
 
-cert.*
-!cert.conf
+*.crt
+*.csr
+*.key

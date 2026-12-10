@@ -14,4 +14,8 @@ install: cert.crt pyproject.toml
 check:: cert.crt
 	openssl x509 -in $< -text -noout
 
+.PHONY: clean
+clean:
+	rm *.crt *.csr *.key
+
 # cSpell:words extfile noout
