@@ -10,7 +10,7 @@ install: cert.crt pyproject.toml
 %.csr: %.key %.conf
 	openssl req -new -key $(word 1,$^) -out $@ -config $(word 2,$^)
 %.crt: %.csr %.key %.conf
-	openssl x509 -req -days 365 -out $@ -in $(word 1,$^) -key $(word 2,$^) -extfile <(sed -n /extfile/p $(word 3,$^))
+	openssl x509 -req -days 365 -out $@ -in $(word 1,$^) -key $(word 2,$^) -extfile $(word 3,$^) -extensions req_ext
 check:: cert.crt
 	openssl x509 -in $< -text -noout
 
