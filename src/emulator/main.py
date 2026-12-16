@@ -1,10 +1,20 @@
 import asyncio
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from hypercorn.asyncio import serve
 from hypercorn.config import Config
 
-from emulator import LoginTokenAuth, api_energy, bump, hes_gateway, logout
+from emulator import (
+    IncorrectPasswordException,
+    InvalidTokenException,
+    LoginTokenAuth,
+    Response,
+    api_energy,
+    bump,
+    hes_gateway,
+    logout,
+)
 
 
 async def async_main():
@@ -18,6 +28,23 @@ async def async_main():
     app = FastAPI()
     app.include_router(api_energy.router, dependencies=[LoginTokenAuth])
     app.include_router(hes_gateway.router)
+
+    @app.exception_handler(IncorrectPasswordException)
+    async def incorrectPassword(
+        request: Request, e: IncorrectPasswordException
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=200,
+            content=Response(
+                code=400, message=e.message, result=None, success=False
+            ).model_dump(),
+        )
+
+    @app.exception_handler(InvalidTokenException)
+    async def invalidToken(request: Request, e: InvalidTokenException) -> JSONResponse:
+        return JSONResponse(
+            status_code=200, content={"code": 401, "message": e.message, "data": None}
+        )
 
     await asyncio.wait(
         [

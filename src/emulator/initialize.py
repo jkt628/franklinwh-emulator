@@ -2,10 +2,10 @@
 
 from datetime import datetime
 
-from fastapi import APIRouter, Form, HTTPException
+from fastapi import APIRouter, Form
 from pydantic import BaseModel
 
-from emulator import ResponseWithTotal, login
+from emulator import IncorrectPasswordException, ResponseWithTotal, login
 
 router = APIRouter(prefix="/initialize")
 
@@ -70,17 +70,17 @@ async def post_login(
 ) -> PostLoginResponse:
     if account is None:
         if account2 is None:
-            raise HTTPException(status_code=500, detail="Missing account")
+            raise IncorrectPasswordException()
         account = account2
     if password is None:
         if password2 is None:
-            raise HTTPException(status_code=500, detail="Missing password")
+            raise IncorrectPasswordException()
         password = password2
 
     try:
-        token, user = login(account, password)
-    except ValueError as e:
-        raise HTTPException(status_code=401, detail=e.args[0])
+        token, user = login(account=account, hashed=password)
+    except ValueError:
+        raise IncorrectPasswordException("Incorrect password")
     return PostLoginResponse.model_validate(
         {
             "result": {

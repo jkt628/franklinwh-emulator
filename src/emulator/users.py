@@ -10,11 +10,11 @@ from typing import Annotated, Final
 from zoneinfo import ZoneInfo
 
 import jwt
-from fastapi import Depends, HTTPException, Security
+from fastapi import Depends, Security
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel
 
-from emulator import APower, BadGatewayError, Gateway, Site
+from emulator import APower, BadGatewayError, Gateway, InvalidTokenException, Site
 
 from .rwlockeddict import RWLockedDict
 
@@ -168,10 +168,10 @@ logintoken = APIKeyHeader(name="logintoken")
 
 def get_current_account(logintoken: str = Security(logintoken)) -> User:
     if not logintoken.startswith(leader):
-        raise HTTPException(status_code=401, detail="Invalid token format")
+        raise InvalidTokenException()
     account = _tokens.verify_token(logintoken[len(leader) :])
     if account is None:
-        raise HTTPException(status_code=401, detail="Unauthorized")
+        raise InvalidTokenException()
     return _users[account]
 
 
@@ -216,7 +216,7 @@ class Tokens(RWLockedDict):
 _tokens = Tokens()
 
 
-def login(account: str, password: str) -> tuple[str, User]:
+def login(account: str, hashed: str) -> tuple[str, User]:
     """
     Generate a token for the given account and password.
 
@@ -228,9 +228,9 @@ def login(account: str, password: str) -> tuple[str, User]:
     :rtype: str
     :raises ValueError: if account or password is invalid
     """
-    if password is None or _passwords.get(account) != password:
+    if hashed is None or _passwords.get(account) != hashed:
         raise ValueError("Invalid account or password")
-    payload = {account: password}
+    payload = {account: hashed}
     token = jwt.encode(payload, secrets.token_bytes(32), algorithm="HS256")
     _tokens.add(account, token)
     return leader + token, _users[account]
