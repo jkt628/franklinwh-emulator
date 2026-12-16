@@ -2,20 +2,27 @@ export SHELL:=/bin/bash
 
 .PHONY: install check
 
-install: cert.crt pyproject.toml
+CA=franklinwh-emulator.dev
+SERVER=energy.franklinwh.com
+all: ${SERVER}.crt
+install: pyproject.toml
 	pip install -e .
 
+.PRECIOUS: ${SERVER}.key ${CA}.key
+${SERVER}.crt: ${SERVER}.csr openssl.conf ${CA}.key ${CA}.crt
+	openssl x509 -req -CAcreateserial -CA $(word 4,$^) -CAkey $(word 3,$^) -days 365 -out $@ -in $(word 1,$^) -extfile $(word 2,$^) # section server
+${CA}.crt: ${CA}.key openssl.conf
+	openssl req -x509 -new -key $(word 1,$^) -sha256 -days 365 -out $@ -config $(word 2,$^) -subj /CN=$(basename ${@F}) # section CA
 %.key: Makefile
 	openssl genrsa -out $@ 2048
-%.csr: %.key %.conf
-	openssl req -new -key $(word 1,$^) -out $@ -config $(word 2,$^)
+%.csr: %.key openssl.conf
+	openssl req -new -key $(word 1,$^) -config $(word 2,$^) -out $@ -subj /CN=$(basename ${@F}) # section signer
 %.crt: %.csr %.key %.conf
-	openssl x509 -req -days 365 -out $@ -in $(word 1,$^) -key $(word 2,$^) -extfile $(word 3,$^) -extensions req_ext
-check:: cert.crt
-	openssl x509 -in $< -text -noout
+check:: ${SERVER}.crt ${CA}.crt
+	openssl crl2pkcs7 -nocrl -certfile <(cat $^) | openssl pkcs7 -print_certs -text -noout
 
 .PHONY: clean
 clean:
-	rm *.crt *.csr *.key
+	rm -f *.crt *.csr *.key *.srl
 
-# cSpell:words extfile noout
+# cSpell:words addext CAcreateserial certfile extfile nocrl noout

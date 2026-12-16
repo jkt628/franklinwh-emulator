@@ -10,8 +10,8 @@ from emulator import LoginTokenAuth, api_energy, bump, hes_gateway, logout
 async def async_main():
     config = Config()
     config.bind = ["0:4443"]
-    config.certfile = "cert.crt"
-    config.keyfile = "cert.key"
+    config.certfile = "energy.franklinwh.com.crt"
+    config.keyfile = "energy.franklinwh.com.key"
     # client generally polls every minute, so 2 polls plus some grace period
     config.keep_alive_timeout = 2 * 60 + 5
 
