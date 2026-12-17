@@ -1,7 +1,7 @@
 export SHELL:=/bin/bash
 IP:=$(shell ip route get 1.1.1.1 | sed 's/.*src //; s/ .*//; q')
 
-.PHONY: install check clean redirect
+.PHONY: debug install check clean redirect serve show
 
 CA:=franklinwh-emulator.dev
 SERVER:=energy.franklinwh.com
@@ -25,6 +25,14 @@ check:: ${SERVER}.crt ${CA}.crt
 MODE:=insert
 redirect:
 	-for chain in PREROUTING OUTPUT; do sudo iptables -t nat --${MODE} $$chain -d ${IP} -p tcp --dport 443 -j DNAT --to-destination ${IP}:4443; done
+
+serve: all
+	python3 ${PYTHONFLAGS} -m emulator
+debug: PYTHONFLAGS=-m pdb
+debug: serve
+
+show:
+	@echo ${${VAR}}
 
 clean: MODE=delete
 clean: redirect

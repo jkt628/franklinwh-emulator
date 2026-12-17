@@ -1,7 +1,4 @@
-ignorePaths:
-  - captures
 words:
-  - Acreateserial
   - ahub
   - apbox
   - Apbox
@@ -9,8 +6,10 @@ words:
   - Apower
   - Ashfall
   - BFPV
+  - CAcreateserial
   - ccociate
   - certfile
+  - certifi
   - currend
   - derate
   - DNAT
@@ -23,12 +22,14 @@ words:
   - extfile
   - fastapi
   - Firman
-  - Franklinwh
+  - FranklinWH
   - fromjson
   - gcao
   - GRAALJS
+  - homeassistant
   - htmlcov
   - httptoolkit
+  - httpx
   - hypercorn
   - infi
   - keyevent
@@ -55,6 +56,7 @@ words:
   - pycache
   - pyproject
   - pytest
+  - PYTHONFLAGS
   - PYTHONPATH
   - readerwriterlock
   - RSSI
