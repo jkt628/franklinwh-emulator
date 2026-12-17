@@ -1,6 +1,7 @@
 ignorePaths:
   - captures
 words:
+  - Acreateserial
   - ahub
   - apbox
   - Apbox
@@ -9,8 +10,11 @@ words:
   - Ashfall
   - BFPV
   - ccociate
+  - certfile
   - currend
   - derate
+  - DNAT
+  - dport
   - DSPNEMPV
   - Elec
   - elecnet
@@ -37,6 +41,8 @@ words:
   - mpan
   - mppt
   - Mqtt
+  - nocrl
+  - noout
   - oilmano
   - optdevice
   - optdevicename
@@ -45,6 +51,7 @@ words:
   - optsystemversion
   - opttime
   - Pleasantville
+  - PREROUTING
   - pycache
   - pyproject
   - pytest

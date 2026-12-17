@@ -1,9 +1,10 @@
 export SHELL:=/bin/bash
+IP:=$(shell ip route get 1.1.1.1 | sed 's/.*src //; s/ .*//; q')
 
-.PHONY: install check
+.PHONY: install check clean redirect
 
-CA=franklinwh-emulator.dev
-SERVER=energy.franklinwh.com
+CA:=franklinwh-emulator.dev
+SERVER:=energy.franklinwh.com
 all: ${SERVER}.crt
 install: pyproject.toml
 	pip install -e .
@@ -21,8 +22,10 @@ ${CA}.crt: ${CA}.key openssl.conf
 check:: ${SERVER}.crt ${CA}.crt
 	openssl crl2pkcs7 -nocrl -certfile <(cat $^) | openssl pkcs7 -print_certs -text -noout
 
-.PHONY: clean
-clean:
-	rm -f *.crt *.csr *.key *.srl
+MODE:=insert
+redirect:
+	-for chain in PREROUTING OUTPUT; do sudo iptables -t nat --${MODE} $$chain -d ${IP} -p tcp --dport 443 -j DNAT --to-destination ${IP}:4443; done
 
-# cSpell:words addext CAcreateserial certfile extfile nocrl noout
+clean: MODE=delete
+clean: redirect
+	rm -f *.crt *.csr *.key *.srl
