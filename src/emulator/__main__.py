@@ -19,7 +19,7 @@ from emulator import (
 
 async def async_main():
     config = Config()
-    config.bind = ["0:4443"]
+    config.bind = ["[::]:4443"]
     config.certfile = "energy.franklinwh.com.crt"
     config.keyfile = "energy.franklinwh.com.key"
     # client generally polls every minute, so 2 polls plus some grace period
